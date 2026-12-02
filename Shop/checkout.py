@@ -1,12 +1,14 @@
 class Checkout:
-    def __init__(self, cart, formatter, discount=None): #в мейне будем передавать все, поэтому тут не импортируй
+    def __init__(self, cart, formatter, discount=None):
         self.cart = cart
         self.formatter = formatter
         self.discount = discount
 
     def full_sum(self):
         subtotal = self.cart.total_sum()
-        #discount к субтотолу примени и выведи короче получившийся
+        if self.discount is None:
+            return subtotal
+        return self.discount.apply(subtotal)
 
     def print_receipt(self):
         if len(self.cart.items) == 0:
@@ -14,19 +16,20 @@ class Checkout:
             return
 
         print("========== ЧЕК ==========")
-        #for product, quantity in self.cart.items.items():
-        #    line_sum = product.price * quantity
-        #    print(f"{product.name} x{quantity} — {сдесь ты свое форматер}") сам доделай 
+        for product, quantity in self.cart.items.items():
+            line_sum = product.price * quantity
+            print(f"{product.name} x{quantity} — {self.formatter.format(line_sum)}")
+
 
         totalsum = self.cart.total_sum()
         total = self.full_sum()
         discount_sum = totalsum - total
 
         print("-------------------------")
-        # print(f"Сумма без скидки: {форматер к тотал суму}") доделай
+        print(f"Сумма без скидки: {self.formatter.format(totalsum)}")
 
-        # if self.discount is not None:
-        #     print(f"")
-        #
-        # print(f"ИТОГО: {тож по форматеру ток к тотолу уже}")
-        # print("=========================\n") доделай
+        if self.discount is not None:
+            print(f"{self.discount.get_description()}: -{self.formatter.format(discount_sum)}")
+
+        print(f"ИТОГО: {self.formatter.format(total)}")
+        print("=========================\n")
